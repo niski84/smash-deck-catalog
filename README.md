@@ -14,6 +14,8 @@ It does **not** replace those projects; it explains how they fit together and po
 
 [**deck-hub**](https://github.com/niski84/deck-hub) is a separate supervisor: it discovers apps under `GOPROJECTS`, tracks health, optional **embed** routes, and can start/stop configured binaries. Use it when you want **one front door** to many local dashboards, not as a replacement for any single Smash Deck.
 
+Per-app **monitor** toggles (saved in `config/apps.json` via `patch_apps`) turn discovery, health checks, and watchdog auto-restart **off** for noisy or optional projects so the hub stays quiet until you enable them.
+
 ## Related repositories
 
 | Project | Role | Default dev port (see each repo) |
@@ -23,8 +25,21 @@ It does **not** replace those projects; it explains how they fit together and po
 | [lg-webos-smash-deck](https://github.com/niski84/lg-webos-smash-deck) | LG webOS TV control | `8088` |
 | [wyze-smash-deck](https://github.com/niski84/wyze-smash-deck) | Wyze / camera tooling | `8082` |
 | [deck-hub](https://github.com/niski84/deck-hub) | Multi-app hub, discovery, embed | `9110` |
+| **ebay-watch** | eBay watcher UI (Deck Hub builtin) | `9109` |
 
-Other **goprojects** tooling (e.g. **ebay-watch**, **ha-wyze-control-analyzer**) may show up in Deck Hub when configured, but they are separate repos with their own READMEs.
+### Other goprojects (often CLI or auxiliary)
+
+These are **not** Smash Decks in the strict sense; they are listed here so you know how they relate to the same workspace. Ports are typical local defaults where a server exists.
+
+| Project | Role | Notes |
+|--------|------|--------|
+| [bmaestro](https://github.com/buildmaestro/bmaestro) | `bm` workflow / build CLI | No HTTP dashboard |
+| **youtube-uploader** | Small Go sample for YouTube OAuth upload | CLI only |
+| **go_developer_portfolio** | Portfolio site server | often `:8080` |
+| **website** (`thebuildmaestro-website-go` module) | Static site generator (`sitegen` → `public/`) | CLI only |
+| **the-hive**, **youtubezen**, **encodeToMP4**, **window_manager**, **TRMNL-TURTLE-POWER**, **Operation Clean Extraction**, **GusSync**, **thebuildmaestro-website** (Grunt) | Various servers, tools, or desktop apps | Deck Hub can track many of these with **monitor off** by default |
+
+**ha-wyze-control-analyzer** and other tools may be wired into Deck Hub via config; see each repo’s README.
 
 ## Compared to Scruff
 
