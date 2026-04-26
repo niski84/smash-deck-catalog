@@ -1,50 +1,37 @@
-# Smash Deck catalog
+# Smash Deck
 
-This repository is a **public index** for the “Smash Deck” family of homelab tools: small **Go** services that ship as a **single binary**, serve a **vanilla web UI** (no SPA framework), and talk to one appliance or domain (UniFi, Plex, LG TV, Wyze, etc.).
+A family of self-hosted dashboards for the homelab. Each one is a single-binary Go service that gives you a clean web UI for a specific piece of home or lab infrastructure.
 
-It does **not** replace those projects; it explains how they fit together and points to each repo.
+## Philosophy
 
-## What a Smash Deck is
+- Single-binary Go deployments. No runtime, no container needed.
+- One dashboard per service. Each piece of hardware or platform gets its own focused interface.
+- Self-hosted. Your data stays on your network.
+- Clarity over cleverness.
 
-- **One binary** — API + static UI from the same process.
-- **stdlib-first Go** — `net/http`, `encoding/json`; no heavy web framework.
-- **Operator-focused** — dashboards, toggles, and logs for gear you run at home.
+## The Decks
 
-## Deck Hub (meta)
+| Deck | What It Controls | Link |
+|------|------------------|------|
+| UniFi | UniFi controllers, VLANs, cameras | [unifi-smash-deck](https://github.com/niski84/unifi-smash-deck) |
+| Wyze | Wyze cameras and home devices | [wyze-smash-deck](https://github.com/niski84/wyze-smash-deck) |
+| LG webOS | LG smart TV control | [lg-webos-smash-deck](https://github.com/niski84/lg-webos-smash-deck) |
+| Plex | Plex media server | [plex-smash-deck](https://github.com/niski84/plex-smash-deck) |
+| PiKVM | PiKVM with WebRTC and OCR | [picavium-smash-deck](https://github.com/niski84/picavium-smash-deck) |
 
-[**deck-hub**](https://github.com/niski84/deck-hub) is a separate supervisor: it discovers apps under `GOPROJECTS`, tracks health, optional **embed** routes, and can start/stop configured binaries. Use it when you want **one front door** to many local dashboards, not as a replacement for any single Smash Deck.
+## Architecture
 
-Per-app **monitor** toggles (saved in `config/apps.json` via `patch_apps`) turn discovery, health checks, and watchdog auto-restart **off** for noisy or optional projects so the hub stays quiet until you enable them.
+Each deck is independent and runs on its own port. Common patterns across all decks:
 
-## Related repositories
+- Go backend with a small embedded HTML/CSS/JS frontend
+- Configuration via environment variables
+- Local persistence (typically SQLite or flat files)
+- HTMX or vanilla JS for the UI, no heavy framework
 
-| Project | Role | Default dev port (see each repo) |
-|--------|------|-----------------------------------|
-| [unifi-smash-deck](https://github.com/niski84/unifi-smash-deck) | UniFi / Protect dashboards, automations | `8099` |
-| [plex-smash-deck](https://github.com/niski84/plex-smash-deck) | Plex-oriented dashboard | `8081` |
-| [lg-webos-smash-deck](https://github.com/niski84/lg-webos-smash-deck) | LG webOS TV control | `8088` |
-| [wyze-smash-deck](https://github.com/niski84/wyze-smash-deck) | Wyze / camera tooling | `8082` |
-| [deck-hub](https://github.com/niski84/deck-hub) | Multi-app hub, discovery, embed | `9110` |
-| **ebay-watch** | eBay watcher UI (Deck Hub builtin) | `9109` |
+## Deck Hub
 
-### Other goprojects (often CLI or auxiliary)
-
-These are **not** Smash Decks in the strict sense; they are listed here so you know how they relate to the same workspace. Ports are typical local defaults where a server exists.
-
-| Project | Role | Notes |
-|--------|------|--------|
-| [bmaestro](https://github.com/buildmaestro/bmaestro) | `bm` workflow / build CLI | No HTTP dashboard |
-| **youtube-uploader** | Small Go sample for YouTube OAuth upload | CLI only |
-| **go_developer_portfolio** | Portfolio site server | often `:8080` |
-| **website** (`thebuildmaestro-website-go` module) | Static site generator (`sitegen` → `public/`) | CLI only |
-| **the-hive**, **youtubezen**, **encodeToMP4**, **window_manager**, **TRMNL-TURTLE-POWER**, **Operation Clean Extraction**, **GusSync**, **thebuildmaestro-website** (Grunt) | Various servers, tools, or desktop apps | Deck Hub can track many of these with **monitor off** by default |
-
-**ha-wyze-control-analyzer** and other tools may be wired into Deck Hub via config; see each repo’s README.
-
-## Compared to Scruff
-
-[**git-scruff** (Scruff)](https://github.com/scruff/git-scruff) is **not** a Smash Deck. It is a **destructive Git CLI** for squashing history into a fresh root commit (with backups and safety prompts). It lives in the same workspace as a polished example of how to document a small Go tool; the architecture and audience are different from the dashboards above.
+deck-hub is a separate supervisor that ties the decks together. It discovers running decks on the local workspace, tracks their health, and provides a single front door to all of them. Use it when you want one entry point to many local dashboards.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT
